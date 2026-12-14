@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Interview Mode — AI Interviewer{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <span class="badge">Step 3 of 5</span>
+    <h1>Configure &amp; choose your interview mode</h1>
+    <p class="muted">
+      <strong>{{ candidate.name }}</strong> · Role: <strong>{{ candidate.target_role }}</strong> ·
+      {% if resume_profile %}
+        Resume Context: <span class="text-success">Loaded</span>
+      {% else %}
+        Resume Context: <span class="muted">General role-based mode (no resume)</span>
+      {% endif %}
+    </p>
+  </div>
+
+  <div id="mode-error" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+  <form id="mode-form" class="form-stack" data-candidate-id="{{ candidate.id }}" data-resume-id="{{ resume_id or '' }}">
+    <div class="config-row">
+      <div class="form-group">
+        <label for="difficulty-select">Difficulty Level</label>
+        <select id="difficulty-select" name="difficulty">
+          <option value="beginner">Beginner (Foundational)</option>
+          <option value="intermediate" selected>Intermediate (Recommended Default)</option>
+          <option value="advanced">Advanced (In-depth)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="question-limit-select">Main Question Count</label>
+        <select id="question-limit-select" name="question_limit">
+          <option value="6" selected>6 Questions (Standard)</option>
+          <option value="7">7 Questions</option>
+          <option value="8">8 Questions (Extended)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="interviewer-persona-select">AI Interviewer</label>
+        <select id="interviewer-persona-select" name="interviewer_persona">
+          <option value="Rihana" selected>Rihana (Female)</option>
+          <option value="Tharun">Tharun (Male)</option>
+        </select>
+      </div>
+    </div>
+
+    <fieldset class="mode-fieldset">
+      <legend>Select Interview Mode</legend>
+      <div class="mode-grid">
+        <label class="mode-card" for="mode-text">
+          <input type="radio" id="mode-text" name="interview_mode" value="text" checked>
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <strong>Text Interview (WhatsApp-Style Chat)</strong>
+              <span class="badge badge-success">Always Available</span>
+            </div>
+            <p class="muted">
+              Chat one question at a time in a crisp conversational chat room powered by Groq AI.
+              Accessible on any device, no camera or microphone required.
+            </p>
+          </div>
+        </label>
+
+        <label class="mode-card" for="mode-video">
+          <input type="radio" id="mode-video" name="interview_mode" value="video">
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <strong>Video Avatar Interview</strong>
+              {% if video_configured %}
+                <span class="badge">Beyond Presence Ready</span>
+              {% else %}
+                <span class="badge badge-warn">Fallback Available</span>
+              {% endif %}
+            </div>
+            <p class="muted">
+              Speak with an animated Beyond Presence AI avatar. Camera and microphone permissions will be
+              requested only inside the video room, and you can switch to Text Mode anytime.
+            </p>
+          </div>
+        </label>
+      </div>
+    </fieldset>
+
+    <div id="mode-loading" class="alert alert-info hidden" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Creating your personalized interview plan and first question…</span>
+    </div>
+
+    <div class="form-actions">
+      <a href="/resume?candidate_id={{ candidate.id }}" class="btn btn-secondary">← Back to Resume</a>
+      <button type="submit" id="start-interview-btn" class="btn btn-primary">Start Interview →</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initModePage();
+</script>
+{% endblock %}

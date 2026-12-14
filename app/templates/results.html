@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Interview Report — AI Interviewer{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="report-header">
+    <div>
+      <span class="badge badge-success no-print">Step 5 of 5 · Completed</span>
+      <h1>Practice Interview Report</h1>
+      <p class="muted">
+        <strong>{{ result.candidate_name }}</strong> · Role: <strong>{{ result.target_role }}</strong> ·
+        Mode: <strong>{{ result.interview_mode|capitalize }}</strong> ·
+        Difficulty: <strong>{{ result.difficulty|capitalize }}</strong> ·
+        Date: <strong>{{ result.interview_date.strftime('%d %b %Y') }}</strong>
+      </p>
+    </div>
+    <div class="report-actions no-print">
+      <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Print / Save PDF</button>
+      <button type="button" id="delete-session-btn" class="btn btn-danger btn-sm" data-session-id="{{ session.id }}">
+        Delete Session Data
+      </button>
+      <a href="/" class="btn btn-primary btn-sm">Start New Interview</a>
+    </div>
+  </div>
+
+  <div id="results-alert" class="alert hidden" role="alert" aria-live="polite"></div>
+
+  <div class="disclaimer-box">
+    <strong>Important Scope Notice:</strong> {{ result.practice_disclaimer }}
+  </div>
+
+  <div class="score-overview-grid">
+    <div class="overall-score-card">
+      <span class="score-label">Overall Weighted Score</span>
+      <div class="score-value">{{ "%.1f"|format(result.overall_score) }}<span>/100</span></div>
+      <p class="hint">
+        Calculated deterministically from the 5 rubric categories below.
+      </p>
+    </div>
+
+    <div class="rubric-bars-card">
+      <h2>Category Breakdown &amp; Weights</h2>
+      {% set categories = [
+        ("Relevance", 25, result.category_scores.relevance, "Addresses the question asked"),
+        ("Technical / Role Knowledge", 25, result.category_scores.knowledge, "Accurate and role-appropriate depth"),
+        ("Clarity & Structure", 20, result.category_scores.clarity, "Understandable, logical flow"),
+        ("Examples & Evidence", 20, result.category_scores.evidence, "Concrete examples, projects, reasoning"),
+        ("Completeness", 10, result.category_scores.completeness, "Covers key parts of the question")
+      ] %}
+      <div class="bars-stack">
+        {% for label, weight, score, desc in categories %}
+        <div class="bar-row">
+          <div class="bar-label-row">
+            <span><strong>{{ label }}</strong> <small class="muted">({{ weight }}%) — {{ desc }}</small></span>
+            <span><strong>{{ "%.1f"|format(score) }}</strong> / 10</span>
+          </div>
+          <div class="bar-track" aria-hidden="true">
+            <div class="bar-fill" style="width: {{ (score * 10)|round }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="formula-note">
+        Formula: <code>(Relevance×0.25 + Knowledge×0.25 + Clarity×0.20 + Evidence×0.20 + Completeness×0.10) × 10</code>
+      </p>
+    </div>
+  </div>
+
+  <div class="two-col-grid">
+    <div class="subcard">
+      <h2>Strengths</h2>
+      <ul class="bullet-list">
+        {% for item in result.strengths %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="subcard">
+      <h2>Areas to Improve</h2>
+      <ul class="bullet-list">
+        {% for item in result.improvements %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="subcard">
+    <h2>Recommended Practice Topics</h2>
+    <div class="chip-row">
+      {% for topic in result.recommended_topics %}
+        <span class="chip chip-static">{{ topic }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="subcard">
+    <h2>Question-by-Question Feedback</h2>
+    <div class="feedback-list">
+      {% for item in result.question_feedback %}
+      <article class="feedback-item">
+        <div class="feedback-item-header">
+          <strong>Question {{ item.question_number }}</strong>
+          <span class="badge">Score: {{ "%.1f"|format(item.score) }} / 10</span>
+        </div>
+        {% if item.question_text %}
+          <p class="feedback-question">{{ item.question_text }}</p>
+        {% endif %}
+        {% if item.answer_excerpt %}
+          <p class="feedback-excerpt"><strong>Your Answer:</strong> {{ item.answer_excerpt }}</p>
+        {% endif %}
+        <p><strong>Evaluation:</strong> {{ item.feedback }}</p>
+        {% if item.evidence_note %}
+          <p class="muted"><strong>Evidence Observed:</strong> {{ item.evidence_note }}</p>
+        {% endif %}
+        {% if item.suggested_improvement %}
+          <p class="suggestion-text"><strong>Suggested Improvement:</strong> {{ item.suggested_improvement }}</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <p class="hint model-meta">
+    Evaluation Model: {{ result.model_id or "Groq LLM" }} · Prompt Version: {{ result.prompt_version or "v1.0" }}
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initResultsPage();
+</script>
+{% endblock %}

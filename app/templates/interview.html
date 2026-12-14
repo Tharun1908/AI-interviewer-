@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Interview Room — AI Interviewer{% endblock %}
+
+{% block content %}
+<div class="interview-layout">
+  <!-- WhatsApp-Inspired Blue & White Chat Shell -->
+  <section class="wa-chat-shell">
+    <!-- Chat Top Header -->
+    <div class="wa-header">
+      <div class="wa-contact">
+        <div class="wa-avatar-wrap">
+          <img src="/static/images/logo.svg" alt="AI Interviewer Avatar" class="wa-avatar" width="42" height="42">
+          <span class="wa-online-dot" aria-hidden="true"></span>
+        </div>
+        <div class="wa-contact-info">
+          <div class="wa-title-line">
+            <h1>{{ session.target_role }} Interview</h1>
+            <span class="wa-mode-pill" id="mode-badge">
+              {% if session.interview_mode == 'video' %}Video Avatar Mode{% else %}Text Mode{% endif %}
+            </span>
+          </div>
+          <p class="wa-status-line">
+            <span id="progress-badge">Question {{ session.current_main_index }} of {{ session.question_limit }}</span>
+            · {{ session.difficulty|capitalize }} ·
+            <span id="wa-persona-status" class="ai-disclosure">Rihana (Online)</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="wa-header-actions">
+        <select id="wa-persona-select" class="wa-persona-select" aria-label="AI Interviewer Persona">
+          <option value="Rihana">Rihana (Female)</option>
+          <option value="Tharun">Tharun (Male)</option>
+        </select>
+        {% if session.interview_mode == 'video' %}
+          <button type="button" id="switch-to-text-btn" class="btn btn-secondary btn-sm">
+            Switch to Text Mode
+          </button>
+        {% endif %}
+        <button type="button" id="finish-early-btn" class="btn btn-danger btn-sm">
+          Finish Interview
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-track wa-progress-track" aria-hidden="true">
+      <div
+        id="progress-fill"
+        class="progress-fill"
+        style="width: {{ ((session.current_main_index / session.question_limit) * 100)|round }}%;"
+      ></div>
+    </div>
+
+    <!-- Video Mode Panel (visible in video mode) -->
+    <div id="video-panel" class="video-panel {% if session.interview_mode != 'video' %}hidden{% endif %}">
+      <div id="video-consent-box" class="privacy-box">
+        <p>
+          <strong>Beyond Presence AI Avatar Disclosure:</strong> You will speak with an AI-generated visual avatar.
+          Video and audio are not recorded or stored by this application by default. Camera and microphone permissions
+          are requested only when you start the avatar session below.
+        </p>
+        <div class="form-actions">
+          <button type="button" id="launch-video-btn" class="btn btn-success">
+            Allow Camera/Mic &amp; Connect Avatar
+          </button>
+          <button type="button" id="video-fallback-text-btn" class="btn btn-secondary">
+            Use Text Mode Instead
+          </button>
+        </div>
+      </div>
+
+      <div id="video-status" class="alert alert-info hidden" role="status" aria-live="polite"></div>
+
+      <div id="video-fallback-banner" class="alert alert-warn hidden" role="alert" aria-live="polite">
+        <p id="video-fallback-text"></p>
+        <button type="button" id="confirm-fallback-btn" class="btn btn-primary btn-sm">
+          Switch to Text Interview Mode
+        </button>
+      </div>
+
+      <div id="video-stage" class="video-stage hidden">
+        <div class="video-toolbar">
+          <span class="status-dot" id="video-conn-status">Connected to Beyond Presence</span>
+          <div class="form-actions">
+            <button type="button" id="mute-hint-btn" class="btn btn-secondary btn-sm">Mute / Mic Controls in Player</button>
+            <button type="button" id="leave-video-btn" class="btn btn-secondary btn-sm">Leave Video &amp; Switch to Text</button>
+          </div>
+        </div>
+        <iframe
+          id="beyond-presence-frame"
+          title="Beyond Presence AI Interviewer Avatar"
+          allow="camera; microphone; autoplay; fullscreen; clipboard-write"
+          class="avatar-iframe"
+        ></iframe>
+        <p class="hint" style="color: #cbd5e1;">
+          Tip: You can also record key notes or complete your final evaluation below when your conversation finishes.
+        </p>
+      </div>
+    </div>
+
+    <!-- WhatsApp Chat Wallpaper Body -->
+    <div class="wa-body" id="wa-chat-scroll">
+      <div class="wa-date-chip">
+        <span>{{ session.candidate_name }} · Practice Session</span>
+      </div>
+
+      <div id="interview-error" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+      <!-- Past Q&A Chat Bubbles -->
+      <div id="transcript-log" class="wa-messages" aria-live="polite"></div>
+
+      <!-- Current Active Question Bubble (Incoming AI Bubble) -->
+      <div id="current-question-card" class="wa-row wa-row-ai {% if not session.current_turn %}hidden{% endif %}">
+        <div class="wa-bubble wa-bubble-ai">
+          <div class="wa-bubble-meta">
+            <span id="q-category-badge" class="wa-cat-tag"></span>
+            <span id="q-followup-badge" class="badge badge-warn hidden">Follow-up</span>
+          </div>
+          <p id="q-text" class="wa-bubble-text"></p>
+          <span id="q-current-time" class="wa-time">Rihana · Now</span>
+        </div>
+      </div>
+
+      <!-- Animated Typing Indicator -->
+      <div id="interview-loading" class="wa-row wa-row-ai hidden" role="status" aria-live="polite">
+        <div class="wa-bubble wa-bubble-ai wa-typing-bubble">
+          <div class="wa-typing-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span id="interview-loading-text" class="wa-typing-label">Rihana is Typing...</span>
+        </div>
+      </div>
+
+      <!-- Timeout Recovery Prompt -->
+      <div id="retry-next-box" class="alert alert-warn hidden" role="alert">
+        <span>Your previous answer was saved, but the next question failed to load.</span>
+        <button type="button" id="retry-next-btn" class="btn btn-primary btn-sm">Retry Next Question</button>
+      </div>
+
+      <!-- Completed All Questions Banner -->
+      <div id="ready-to-finish-box" class="wa-finish-banner {% if session.current_turn or session.current_main_index < session.question_limit %}hidden{% endif %}">
+        <h2>All Questions Completed</h2>
+        <p class="muted">You have completed the interview questions. Generate your rubric-based evaluation report now.</p>
+        <button type="button" id="generate-report-btn" class="btn btn-success">Generate Evaluation Report →</button>
+      </div>
+    </div>
+
+    <!-- WhatsApp Sticky Bottom Composer -->
+    <form id="answer-form" class="wa-composer {% if not session.current_turn %}hidden{% endif %}">
+      <label for="answer-input" class="sr-only">Your Answer</label>
+      <textarea
+        id="answer-input"
+        name="answer_text"
+        rows="2"
+        class="wa-input"
+        placeholder="Type your answer here… (Enter to send, Shift+Enter for new line)"
+      ></textarea>
+      <div class="wa-composer-actions">
+        <button type="button" id="skip-question-btn" class="btn btn-skip btn-sm" title="Skip this question">
+          Skip
+        </button>
+        <button type="submit" id="submit-answer-btn" class="btn btn-primary wa-send-btn" title="Submit Answer">
+          <span>Submit</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Finish Confirmation Modal -->
+<div id="finish-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="finish-modal-title">
+  <div class="modal-card">
+    <h2 id="finish-modal-title">Finish interview now?</h2>
+    <p class="muted">
+      Ending the interview will submit your completed answers so far for final rubric evaluation.
+      Any unanswered question will not be scored.
+    </p>
+    <div class="form-actions">
+      <button type="button" id="cancel-finish-btn" class="btn btn-secondary">Continue Interview</button>
+      <button type="button" id="confirm-finish-btn" class="btn btn-danger">Finish &amp; Evaluate</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const INITIAL_SESSION = {{ session_json | safe }};
+  initInterviewPage(INITIAL_SESSION);
+</script>
+{% endblock %}

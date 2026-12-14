@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1D4ED8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>{% block title %}AI Interviewer — Practice Dashboard{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/logo.svg">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="/" class="brand" aria-label="AI Interviewer Dashboard">
+          <img src="/static/images/logo.svg" alt="AI Interviewer Logo" class="brand-logo" width="40" height="40">
+          <span>
+            <span class="brand-title">AI Interviewer</span>
+            <span class="brand-sub">Android · Windows · Mac Studio</span>
+          </span>
+        </a>
+        <a href="/" class="btn btn-home btn-sm" aria-label="Home Dashboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span>Home</span>
+        </a>
+      </div>
+
+      <nav aria-label="Interview Progress" class="stepper">
+        <span class="step-pill {% if step == 1 %}active{% elif step > 1 %}done{% endif %}">1. Dashboard</span>
+        <span class="step-pill {% if step == 2 %}active{% elif step > 2 %}done{% endif %}">2. Resume</span>
+        <span class="step-pill {% if step == 3 %}active{% elif step > 3 %}done{% endif %}">3. Mode</span>
+        <span class="step-pill {% if step == 4 %}active{% elif step > 4 %}done{% endif %}">4. Interview</span>
+        <span class="step-pill {% if step == 5 %}active{% endif %}">5. Report</span>
+      </nav>
+
+      <div class="header-auth">
+        {% if current_user %}
+          <span class="badge badge-muted" title="Signed in account">{{ current_user.name }}</span>
+          <button type="button" id="header-logout-btn" class="btn btn-secondary btn-sm">Log Out</button>
+        {% else %}
+          <a href="/login" class="btn btn-secondary btn-sm">Login</a>
+          <button type="button" id="header-demo-btn" class="btn btn-success btn-sm">Demo</button>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <p>
+        <strong>Practice &amp; Learning Tool:</strong> Powered by Groq LLM &amp; optional Beyond Presence Avatar.
+        Works across Android, Windows, and Mac. Scores estimate practice performance only.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

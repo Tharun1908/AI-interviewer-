@@ -1,0 +1,17 @@
+{
+  "name": "AI Interviewer — Practice Studio",
+  "short_name": "AI Interviewer",
+  "description": "Resume-aware AI text and video avatar interview practice platform for Android, Windows, and Mac.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF4FF",
+  "theme_color": "#1D4ED8",
+  "icons": [
+    {
+      "src": "/static/images/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

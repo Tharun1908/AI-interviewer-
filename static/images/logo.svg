@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="aiLogoGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F2D6B" />
+      <stop offset="55%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded chat-badge container -->
+  <path d="M14 10H50C54.4183 10 58 13.5817 58 18V42C58 46.4183 54.4183 50 50 50H25L13 57V50H14C9.58172 50 6 46.4183 6 42V18C6 13.5817 9.58172 10 14 10Z" fill="url(#aiLogoGrad)" />
+  <!-- Crisp white AI microphone & waveform emblem -->
+  <rect x="27" y="18" width="10" height="16" rx="5" fill="#FFFFFF" />
+  <path d="M22 30C22 35.5228 26.4772 40 32 40C37.5228 40 42 35.5228 42 30" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <path d="M32 40V44" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <path d="M16 26V34M48 26V34" stroke="#93C5FD" stroke-width="2.6" stroke-linecap="round" />
+  <!-- Subtle AI spark dot -->
+  <circle cx="49" cy="18" r="3" fill="#DBEAFE" />
+</svg>

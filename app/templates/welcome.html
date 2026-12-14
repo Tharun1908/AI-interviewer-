@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Interviewer{% endblock %}
+
+{% block content %}
+<!-- Fixed Blue & White Dashboard Banner -->
+<section class="dashboard-hero">
+  <div class="hero-copy">
+    <span class="badge badge-hero">Interview Practice Dashboard</span>
+    <h1>Prepare smarter with resume-aware AI interviews</h1>
+    <p class="hero-sub">
+      Start a new text or video avatar practice session, track your recent scores, and get transparent rubric feedback.
+    </p>
+  </div>
+  <div class="stats-grid" aria-label="Your Practice Summary">
+    <div class="stat-card">
+      <span class="stat-label">Sessions</span>
+      <strong class="stat-value">{{ stats.total }}</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Completed</span>
+      <strong class="stat-value">{{ stats.completed }}</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Avg Score</span>
+      <strong class="stat-value">{% if stats.avg_score is not none %}{{ stats.avg_score }}%{% else %}—{% endif %}</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Best Score</span>
+      <strong class="stat-value">{% if stats.best_score is not none %}{{ stats.best_score }}%{% else %}—{% endif %}</strong>
+    </div>
+  </div>
+</section>
+
+<!-- Fixed Two-Column Dashboard Grid -->
+<div class="dashboard-grid">
+  <!-- Left: Start New Interview Card -->
+  <section class="card dashboard-primary-card">
+    <div class="card-header">
+      <span class="badge">Step 1 · New Session</span>
+      <h2>Start a Practice Interview</h2>
+      <p class="muted">
+        Enter your name and target role, then upload your PDF resume or continue in general practice mode.
+      </p>
+    </div>
+
+    <div id="setup-error" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+    <form id="candidate-form" class="form-stack" novalidate>
+      <div class="form-group">
+        <label for="candidate-name">Full Name <span class="required">*</span></label>
+        <input
+          id="candidate-name"
+          name="name"
+          type="text"
+          minlength="2"
+          maxlength="80"
+          required
+          autocomplete="name"
+          placeholder="e.g., Priya Sharma"
+        >
+        <small class="hint">2 to 80 characters. Used to personalize your interview.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="target-role">Target Job Role <span class="required">*</span></label>
+        <input
+          id="target-role"
+          name="target_role"
+          type="text"
+          minlength="2"
+          maxlength="120"
+          required
+          placeholder="e.g., Python Backend Developer"
+        >
+        <div class="chip-row" aria-label="Popular role suggestions">
+          <span class="hint">Quick fill:</span>
+          <button type="button" class="chip role-chip" data-role="Python Developer">Python Developer</button>
+          <button type="button" class="chip role-chip" data-role="Full Stack Engineer">Full Stack Engineer</button>
+          <button type="button" class="chip role-chip" data-role="Data Analyst">Data Analyst</button>
+          <button type="button" class="chip role-chip" data-role="Machine Learning Engineer">ML Engineer</button>
+          <button type="button" class="chip role-chip" data-role="Software Engineer Intern">SWE Intern</button>
+        </div>
+      </div>
+
+      <div class="privacy-box">
+        <label class="checkbox-row" for="privacy-consent">
+          <input id="privacy-consent" name="privacy_consent" type="checkbox" required>
+          <span>
+            <strong>Privacy &amp; AI Processing Consent:</strong> I understand that my extracted resume text
+            and practice answers will be sent to Groq (and Beyond Presence if I choose Video Mode) solely
+            to generate questions and feedback, and will not be used for real hiring decisions.
+          </span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="setup-submit-btn" class="btn btn-primary">
+          Continue to Resume Upload →
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: Fixed Dashboard Panel (Recent Sessions + Rubric Snapshot) -->
+  <aside class="dashboard-side">
+    <section class="card">
+      <div class="section-title-row">
+        <h2>Recent Practice Sessions</h2>
+        <span class="badge badge-muted">Your Browser</span>
+      </div>
+
+      {% if recent_sessions %}
+        <div class="recent-list">
+          {% for s in recent_sessions %}
+          <article class="recent-item">
+            <div class="recent-meta">
+              <strong>{{ s.target_role }}</strong>
+              <span class="hint">
+                {{ s.candidate_name }} · {{ s.interview_mode|capitalize }} · {{ s.difficulty|capitalize }}
+              </span>
+            </div>
+            <div class="recent-actions">
+              {% if s.status == 'completed' and s.score is not none %}
+                <span class="badge badge-success">{{ s.score }}/100</span>
+                <a href="/results/{{ s.id }}" class="btn btn-secondary btn-sm">View Report</a>
+              {% else %}
+                <span class="badge badge-warn">In Progress</span>
+                <a href="/interview/{{ s.id }}" class="btn btn-primary btn-sm">Resume</a>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-dashboard">
+          <p class="muted">No practice interviews recorded in this browser yet.</p>
+          <p class="hint">Complete your first session on the left to see your scores and reports pinned here.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card rubric-preview-card">
+      <h2>Evaluation Rubric (100 Points)</h2>
+      <ul class="rubric-mini-list">
+        <li><span>Relevance</span><strong>25%</strong></li>
+        <li><span>Technical / Role Knowledge</span><strong>25%</strong></li>
+        <li><span>Clarity &amp; Structure</span><strong>20%</strong></li>
+        <li><span>Examples &amp; Evidence</span><strong>20%</strong></li>
+        <li><span>Completeness</span><strong>10%</strong></li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initWelcomePage();
+</script>
+{% endblock %}

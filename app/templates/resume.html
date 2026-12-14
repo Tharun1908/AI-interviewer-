@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Resume Upload — AI Interviewer{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <span class="badge">Step 2 of 5</span>
+    <h1>Upload your PDF resume</h1>
+    <p class="muted">
+      Candidate: <strong>{{ candidate.name }}</strong> · Target Role: <strong>{{ candidate.target_role }}</strong>
+    </p>
+  </div>
+
+  <div id="resume-error" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+  <div id="resume-loading" class="alert alert-info hidden" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Extracting PDF text and generating a structured resume summary…</span>
+  </div>
+
+  <form id="resume-form" class="upload-zone" data-candidate-id="{{ candidate.id }}">
+    <div class="form-group">
+      <label for="resume-file" class="upload-label">
+        <strong>Select a text-based PDF resume</strong>
+        <span class="hint">PDF only (<code>.pdf</code>), max {{ max_upload_mb }} MB. Scanned/image-only or encrypted PDFs are not supported in this release. Temporary files are deleted immediately after parsing.</span>
+      </label>
+      <input id="resume-file" name="file" type="file" accept=".pdf,application/pdf" required>
+    </div>
+    <div class="form-actions">
+      <button type="submit" id="upload-btn" class="btn btn-primary">Upload &amp; Extract Summary</button>
+      <a href="/mode?candidate_id={{ candidate.id }}" class="btn btn-secondary">
+        Continue Without Resume (General Interview)
+      </a>
+    </div>
+  </form>
+
+  <div id="resume-summary-panel" class="summary-panel hidden" aria-live="polite">
+    <div class="summary-header">
+      <h2>Extracted Resume Summary</h2>
+      <span class="badge badge-success">Parsed Successfully</span>
+    </div>
+    <p class="hint">
+      Review the extracted details below before continuing. We do not invent missing qualifications.
+    </p>
+    <div id="resume-summary-content" class="summary-grid"></div>
+    <div class="form-actions">
+      <a id="proceed-mode-link" href="#" class="btn btn-primary">Confirm &amp; Choose Interview Mode →</a>
+      <button type="button" id="reupload-btn" class="btn btn-secondary">Upload Different PDF</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initResumePage("{{ candidate.id }}");
+</script>
+{% endblock %}

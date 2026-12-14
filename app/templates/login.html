@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Sign In &amp; Demo — AI Interviewer{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div class="hero-copy">
+    <span class="badge badge-hero">Sign In &amp; Quick Demo</span>
+    <h1>Welcome to AI Interviewer</h1>
+    <p class="hero-sub">
+      Sign in with your details or launch the 1-Click Demo to explore a live scored report and dashboard immediately on Android, Windows, or Mac.
+    </p>
+  </div>
+  <div class="hero-actions-panel">
+    <button type="button" id="hero-demo-btn" class="btn btn-success">
+      1-Click Demo →
+    </button>
+    <a href="/" class="btn btn-home">Go to Dashboard</a>
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <!-- Left: Standard Sign-In Form -->
+  <section class="card">
+    <div class="card-header">
+      <span class="badge">Account Sign In</span>
+      <h2>Sign in to your practice workspace</h2>
+      <p class="muted">
+        Your sessions and reports stay private to your browser or device.
+      </p>
+    </div>
+
+    <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+    <form id="login-form" class="form-stack" novalidate>
+      <div class="form-group">
+        <label for="login-name">Your Name <span class="required">*</span></label>
+        <input
+          id="login-name"
+          name="name"
+          type="text"
+          minlength="2"
+          maxlength="80"
+          required
+          autocomplete="name"
+          placeholder="e.g., Priya Sharma"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="login-email">Email Address</label>
+        <input
+          id="login-email"
+          name="email"
+          type="email"
+          maxlength="120"
+          autocomplete="email"
+          placeholder="e.g., priya@example.com (optional)"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="login-role">Account Role</label>
+        <select id="login-role" name="account_type">
+          <option value="candidate" selected>Candidate / Student</option>
+          <option value="hr">Reviewer / Recruiter</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="login-submit-btn" class="btn btn-primary">
+          Sign In &amp; Open Dashboard →
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: 1-Click Demo Card -->
+  <aside class="dashboard-side">
+    <section class="card demo-card">
+      <div class="section-title-row">
+        <h2>Quick Demo</h2>
+        <span class="badge badge-success">Instant Access</span>
+      </div>
+      <p class="muted">
+        Want to try the app right away? Launch the instant demo with a pre-scored <strong>Python Backend Developer</strong> report (85.0/100) plus full access to start live interviews.
+      </p>
+      <ul class="rubric-mini-list">
+        <li><span>Demo Account</span><strong>Demo User</strong></li>
+        <li><span>Pre-scored Report</span><strong>85.0 / 100</strong></li>
+        <li><span>Supported Devices</span><strong>Android · Win · Mac</strong></li>
+      </ul>
+      <div class="form-actions" style="margin-top: 1rem;">
+        <button type="button" id="card-demo-btn" class="btn btn-success">
+          Open Demo Report →
+        </button>
+        <button type="button" id="demo-dashboard-btn" class="btn btn-secondary">
+          Open Demo Dashboard
+        </button>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initLoginPage();
+</script>
+{% endblock %}
